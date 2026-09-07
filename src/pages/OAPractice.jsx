@@ -110,6 +110,17 @@ export default function OAPractice() {
   const selectedModel = 'gemini-3.1-flash-lite';
   const [aiAnalysis, setAiAnalysis] = useState({});
 
+  // These derived values are declared here (before the keyboard useEffect below)
+  // to avoid a Temporal Dead Zone (TDZ) ReferenceError — the useEffect dep array
+  // is evaluated immediately at call-site, so all deps must be declared first.
+  const question = quizQuestions[currentIdx];
+  const selected = question ? (selectedOptions[question.id] ?? null) : null;
+  const submitted = question ? (!!submittedQuestions[question.id]) : false;
+  const displayOptions = question ? question.options : [];
+  const displayCorrect = question ? question.correct : 0;
+  const selectedOriginalIdx = selected;
+  const isBookmarked = question && scoreData?.bookmarked?.includes(question.id);
+
   // Keyboard shortcut handler for quiz navigation
   useEffect(() => {
     const handleKey = (e) => {
@@ -445,13 +456,6 @@ Respond ONLY with the JSON object, no markdown fences.`;
     setProgressMap(progress);
   }, [quizQuestions, mistakes, spacedRepetition]);
 
-  const question = quizQuestions[currentIdx];
-  const isBookmarked = question && scoreData?.bookmarked?.includes(question.id);
-  
-  // selected / submitted track the SHUFFLED option index in this question's display
-  const selected = question ? (selectedOptions[question.id] ?? null) : null;
-  const submitted = question ? (!!submittedQuestions[question.id]) : false;
-
   // Compute stable shuffled options for current question on first access
   useEffect(() => {
     if (!question) return;
@@ -468,12 +472,6 @@ Respond ONLY with the JSON object, no markdown fences.`;
       [question.id]: { shuffledOpts, shuffledCorrect, indexMap },
     }));
   }, [question, shuffledOptionsMap]);
-
-  // Current question's shuffled view (fallback to original while computing)
-  // Pre-shuffled display options and correct index are 100% aligned on question object
-  const displayOptions = question ? question.options : [];
-  const displayCorrect = question ? question.correct : 0;
-  const selectedOriginalIdx = selected;
 
   useEffect(() => {
     if (question) {
