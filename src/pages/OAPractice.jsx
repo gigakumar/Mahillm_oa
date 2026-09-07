@@ -456,6 +456,8 @@ Respond ONLY with the JSON object, no markdown fences.`;
   useEffect(() => {
     if (!question) return;
     if (shuffledOptionsMap[question.id]) return; // already computed
+    // NAT questions have no options — skip shuffling
+    if (!question.options || question.options.length === 0) return;
     // Build shuffled mapping: indexMap[newIdx] = originalIdx
     const n = question.options.length;
     const indexMap = shuffleArray([...Array(n).keys()]);
