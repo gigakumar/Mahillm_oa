@@ -175,9 +175,16 @@ export default function FocusAudioPlayer() {
         onClick={() => setIsOpen(!isOpen)}
         title="Open Ambient Study Beats Player"
       >
-        <Headphones size={15} className={isPlaying ? 'animate-pulse text-emerald-400' : ''} />
+        <Headphones size={15} className={isPlaying ? 'text-emerald-400' : ''} />
         <span>{isPlaying ? currentTrack.name : 'Focus Beats'}</span>
-        {isPlaying && <span className="audio-wave-bar" />}
+        {isPlaying && (
+          <span className="audio-eq-visualizer" aria-hidden="true">
+            <span className="eq-bar bar-1" />
+            <span className="eq-bar bar-2" />
+            <span className="eq-bar bar-3" />
+            <span className="eq-bar bar-4" />
+          </span>
+        )}
       </button>
 
       {/* Audio Player Card Drawer */}

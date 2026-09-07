@@ -2,9 +2,10 @@ import { useState, useRef, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
 import { useTheme } from '../contexts/ThemeContext';
-import { Sun, Moon, Mail, Phone, ArrowLeft, CheckCircle2, Lock, User, Smartphone } from 'lucide-react';
+import { Sun, Moon, Mail, ArrowLeft, Smartphone } from 'lucide-react';
 import { RecaptchaVerifier, signInWithPhoneNumber } from 'firebase/auth';
 import { auth } from '../firebase';
+import AuthBrandPanel from '../components/AuthBrandPanel';
 import './Login.css';
 
 export default function Signup() {
@@ -276,26 +277,16 @@ export default function Signup() {
         {theme === 'dark' ? <Sun size={18} /> : <Moon size={18} />}
       </button>
 
-      <div className="auth-left">
-        <div className="auth-branding">
-          <div className="auth-logo">🔧</div>
-          <h1>MechPrep</h1>
-          <p>Join thousands of mechanical engineering students preparing smarter for placements.</p>
-        </div>
-        <div className="auth-decoration">
-          <div className="deco-circle deco-1"></div>
-          <div className="deco-circle deco-2"></div>
-          <div className="deco-circle deco-3"></div>
-        </div>
-      </div>
+      <AuthBrandPanel isSignup />
 
       <div className="auth-right">
         <div className="auth-form-container">
           {/* STEP 1: SIGNUP FORM */}
           {step === 'form' && (
             <>
-              <h2>Create your account 🚀</h2>
-              <p className="auth-subtitle">Start your placement prep journey</p>
+              <p className="auth-form-eyebrow">START HERE</p>
+              <h2>Create your study workspace</h2>
+              <p className="auth-subtitle">Save your progress, practice with intent, and revise what matters.</p>
 
               {error && <div className="auth-error">{error}</div>}
 

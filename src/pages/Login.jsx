@@ -2,7 +2,8 @@ import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
 import { useTheme } from '../contexts/ThemeContext';
-import { Sun, Moon } from 'lucide-react';
+import { ArrowRight, Moon, Sun } from 'lucide-react';
+import AuthBrandPanel from '../components/AuthBrandPanel';
 import './Login.css';
 
 export default function Login() {
@@ -49,23 +50,13 @@ export default function Login() {
         {theme === 'dark' ? <Sun size={18} /> : <Moon size={18} />}
       </button>
 
-      <div className="auth-left">
-        <div className="auth-branding">
-          <div className="auth-logo">⚙️</div>
-          <h1>MechPrep</h1>
-          <p>Your edge for placement season. Practice 2000+ questions across Mechanical Engineering, Quants, DILR, and more.</p>
-        </div>
-        <div className="auth-decoration">
-          <div className="deco-circle deco-1"></div>
-          <div className="deco-circle deco-2"></div>
-          <div className="deco-circle deco-3"></div>
-        </div>
-      </div>
+      <AuthBrandPanel />
 
       <div className="auth-right">
         <div className="auth-form-container">
-          <h2>Welcome back 👋</h2>
-          <p className="auth-subtitle">Sign in to continue your prep</p>
+          <p className="auth-form-eyebrow">WELCOME BACK</p>
+          <h2>Continue your preparation</h2>
+          <p className="auth-subtitle">Pick up exactly where you left off.</p>
 
           {error && <div className="auth-error">{error}</div>}
 
@@ -95,7 +86,7 @@ export default function Login() {
               />
             </div>
             <button className="btn btn-primary btn-lg auth-submit" type="submit" disabled={loading}>
-              {loading ? 'Signing in…' : 'Sign In'}
+              {loading ? 'Signing in…' : <>Sign in <ArrowRight size={17} /></>}
             </button>
           </form>
 

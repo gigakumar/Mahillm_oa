@@ -23,20 +23,24 @@ export default function AnimatedBackground() {
     const ctx = canvas.getContext('2d');
     let W, H;
 
-    /* ─── Initialize Particles for Modern UI ─── */
+    /* ─── Initialize Particles for Modern UI (Cosmic Micro-Stardust) ─── */
     const initModernParticles = (width, height) => {
-      const count = Math.max(45, Math.floor((width * height) / 25000));
+      const count = Math.max(55, Math.floor((width * height) / 22000));
       const pts = [];
+      const palette = ['#38bdf8', '#818cf8', '#a78bfa', '#22d3ee', '#60a5fa'];
       for (let i = 0; i < count; i++) {
+        const isStardust = Math.random() > 0.65;
         pts.push({
           x: Math.random() * width,
           y: Math.random() * height,
-          radius: Math.random() * 1.2 + 0.6,
-          vx: (Math.random() - 0.5) * 0.25,
-          vy: -Math.random() * 0.3 - 0.05,
-          alpha: Math.random() * 0.45 + 0.15,
-          color: Math.random() > 0.4 ? '#38bdf8' : '#818cf8',
+          radius: isStardust ? Math.random() * 0.8 + 0.4 : Math.random() * 1.5 + 0.8,
+          vx: (Math.random() - 0.5) * 0.2,
+          vy: -Math.random() * 0.25 - 0.04,
+          alpha: isStardust ? Math.random() * 0.55 + 0.25 : Math.random() * 0.35 + 0.1,
+          color: palette[Math.floor(Math.random() * palette.length)],
           phase: Math.random() * Math.PI * 2,
+          twinkleSpeed: Math.random() * 0.03 + 0.01,
+          isStardust,
         });
       }
       modernParticlesRef.current = pts;
@@ -124,13 +128,23 @@ export default function AnimatedBackground() {
             py += Math.sin(angle) * force;
           }
 
-          const pulseAlpha = p.alpha * (0.8 + Math.sin(f * 0.02 + p.phase) * 0.25);
+          const twinkle = Math.sin(f * (p.twinkleSpeed || 0.02) + p.phase);
+          const pulseAlpha = Math.max(0.05, p.alpha * (0.8 + twinkle * 0.4));
 
           ctx.beginPath();
           ctx.arc(px, py, p.radius, 0, Math.PI * 2);
           ctx.fillStyle = p.color;
-          ctx.globalAlpha = Math.max(0, pulseAlpha);
+          ctx.globalAlpha = pulseAlpha;
           ctx.fill();
+
+          // Extra soft stardust sparkle halo for larger/brighter particles
+          if (p.isStardust && pulseAlpha > 0.45) {
+            ctx.beginPath();
+            ctx.arc(px, py, p.radius * 2.2, 0, Math.PI * 2);
+            ctx.fillStyle = p.color;
+            ctx.globalAlpha = pulseAlpha * 0.22;
+            ctx.fill();
+          }
         }
         ctx.globalAlpha = 1;
       } 
@@ -290,6 +304,10 @@ export default function AnimatedBackground() {
       mouseRef.current.y = e.clientY;
       mouseRef.current.normX = (e.clientX / W) * 2 - 1;
       mouseRef.current.normY = (e.clientY / H) * 2 - 1;
+
+      // Update cursor coordinates on the document for interactive spotlight effects
+      document.documentElement.style.setProperty('--cursor-x', `${e.clientX}px`);
+      document.documentElement.style.setProperty('--cursor-y', `${e.clientY}px`);
     };
 
     const onClick = (e) => {
@@ -297,9 +315,9 @@ export default function AnimatedBackground() {
         x: e.clientX,
         y: e.clientY,
         radius: 0,
-        maxRadius: uiMode === 'classic' ? 520 : 400,
-        strength: uiMode === 'classic' ? 55 : 30,
-        speed: uiMode === 'classic' ? 9 : 6.5,
+        maxRadius: uiMode === 'classic' ? 520 : 420,
+        strength: uiMode === 'classic' ? 55 : 32,
+        speed: uiMode === 'classic' ? 9 : 7,
         life: 1,
       });
     };
@@ -309,12 +327,14 @@ export default function AnimatedBackground() {
       mouseRef.current.y = -9999;
       mouseRef.current.normX = 0;
       mouseRef.current.normY = 0;
+      document.documentElement.style.setProperty('--cursor-x', `-9999px`);
+      document.documentElement.style.setProperty('--cursor-y', `-9999px`);
     };
 
     window.addEventListener('resize', resize);
-    window.addEventListener('mousemove', onMouseMove);
-    window.addEventListener('click', onClick);
-    window.addEventListener('mouseleave', onMouseLeave);
+    window.addEventListener('mousemove', onMouseMove, { passive: true });
+    window.addEventListener('click', onClick, { passive: true });
+    window.addEventListener('mouseleave', onMouseLeave, { passive: true });
 
     resize();
     draw();
@@ -330,11 +350,14 @@ export default function AnimatedBackground() {
 
   return (
     <div className={`ambient-bg-container ${uiMode === 'classic' ? 'classic-mode' : 'modern-mode'}`} aria-hidden="true">
-      {/* Modern Elements */}
+      {/* Modern Atmospheric Auroras */}
       {uiMode === 'modern' && (
         <>
           <div className="ambient-grid-mesh" />
           <div className="ambient-light-beam" />
+          <div className="ambient-nebula-violet" />
+          <div className="ambient-nebula-teal" />
+          <div className="ambient-cursor-spotlight" />
         </>
       )}
 
@@ -342,6 +365,9 @@ export default function AnimatedBackground() {
       {uiMode === 'classic' && (
         <div className="bg-top-nebula" />
       )}
+
+      {/* Micro-noise grain texture for OLED anti-banding & depth */}
+      <div className="ambient-noise-layer" />
 
       <canvas ref={canvasRef} className="ambient-canvas" />
       <div className="ambient-vignette" />
