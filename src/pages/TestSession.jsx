@@ -41,33 +41,47 @@ function sampleQuestions(config, pool) {
   }
 
   const count = config.count || 20;
-
-  // Mechanical Engineering Pool Only
-  let mechPool = pool['Mechanical Engineering'] || pool['mechanical'] || [];
-  if (mechPool.length === 0) {
-    mechPool = Object.values(pool).flat().filter(q => !q.category || q.category === 'Mechanical Engineering');
-  }
-
-  // Balanced Difficulty Mixture: LOW (~25%), MEDIUM (~50%), HIGH (~25%)
-  const lowPool = mechPool.filter(q => q.difficulty === 'LOW');
-  const medPool = mechPool.filter(q => !q.difficulty || q.difficulty === 'MEDIUM');
-  const highPool = mechPool.filter(q => q.difficulty === 'HIGH');
-
-  const lowTarget = Math.max(1, Math.round(count * 0.25));
-  const highTarget = Math.max(1, Math.round(count * 0.25));
-  const medTarget = Math.max(1, count - lowTarget - highTarget);
-
+  const dist = config.distribution || {};
+  const distEntries = Object.entries(dist).filter(([, pct]) => pct > 0);
   const shuffle = (arr) => [...arr].sort(() => 0.5 - Math.random());
 
-  const selectedLow = shuffle(lowPool.length > 0 ? lowPool : mechPool).slice(0, lowTarget);
-  const selectedMed = shuffle(medPool.length > 0 ? medPool : mechPool).slice(0, medTarget);
-  const selectedHigh = shuffle(highPool.length > 0 ? highPool : mechPool).slice(0, highTarget);
+  let selection = [];
 
-  let selection = [...selectedLow, ...selectedMed, ...selectedHigh];
+  if (distEntries.length > 0) {
+    const totalPct = distEntries.reduce((s, [, p]) => s + p, 0) || 100;
+    distEntries.forEach(([catKey, pct], idx) => {
+      const catPool = pool[catKey] || [];
+      if (catPool.length === 0) return;
+      const targetForCat =
+        idx === distEntries.length - 1
+          ? Math.max(1, count - selection.length)
+          : Math.max(1, Math.round((pct / totalPct) * count));
+
+      const lowPool = catPool.filter(q => q.difficulty === 'LOW');
+      const medPool = catPool.filter(q => !q.difficulty || q.difficulty === 'MEDIUM');
+      const highPool = catPool.filter(q => q.difficulty === 'HIGH');
+
+      const lowTarget = Math.round(targetForCat * 0.25);
+      const highTarget = Math.round(targetForCat * 0.25);
+      const medTarget = Math.max(1, targetForCat - lowTarget - highTarget);
+
+      const picked = [
+        ...shuffle(lowPool).slice(0, lowTarget),
+        ...shuffle(medPool).slice(0, medTarget),
+        ...shuffle(highPool).slice(0, highTarget),
+      ];
+      if (picked.length < targetForCat) {
+        const used = new Set(picked.map(q => q.id));
+        picked.push(...shuffle(catPool.filter(q => !used.has(q.id))).slice(0, targetForCat - picked.length));
+      }
+      selection.push(...picked.slice(0, targetForCat));
+    });
+  }
 
   if (selection.length < count) {
+    const allAvailable = Object.values(pool).flat();
     const usedIds = new Set(selection.map(q => q.id));
-    const leftovers = shuffle(mechPool.filter(q => !usedIds.has(q.id)));
+    const leftovers = shuffle(allAvailable.filter(q => !usedIds.has(q.id)));
     selection.push(...leftovers.slice(0, count - selection.length));
   }
 
@@ -547,10 +561,16 @@ export default function TestSession() {
           const userArr = ans || [];
           isCorrect = correctArr.length === userArr.length && correctArr.every(v => userArr.includes(v));
         } else if (q.type === 'NAT') {
-          const userVal = parseFloat(ans);
-          const correctVal = parseFloat(q.correct);
-          const tolerance = 0.05;
-          isCorrect = Math.abs(userVal - correctVal) <= tolerance;
+          const rawTarget = q.correctAnswer ?? q.answer ?? q.correct;
+          const uStr = String(ans).trim().toLowerCase();
+          const tStr = String(rawTarget).trim().toLowerCase();
+          if (uStr === tStr) {
+            isCorrect = true;
+          } else {
+            const userVal = parseFloat(uStr);
+            const correctVal = parseFloat(tStr);
+            isCorrect = !Number.isNaN(userVal) && !Number.isNaN(correctVal) && Math.abs(userVal - correctVal) <= 0.05;
+          }
         } else {
           isCorrect = ans === q.correct;
         }
@@ -814,14 +834,14 @@ export default function TestSession() {
               <div className="options-selector-block">
                 {currentQuestion.type === 'NAT' ? (
                   <div className="nat-input-wrapper">
-                    <p className="nat-helper">Enter decimal numeric value (accuracy tolerance within ±0.05):</p>
+                    <p className="nat-helper">Enter your numeric or TITA answer:</p>
                     <input 
-                      type="number" 
-                      step="any"
+                      type="text"
+                      inputMode="decimal"
                       className="form-input nat-text-input" 
                       value={selectedOptions[currentQuestion.id] || ''} 
                       onChange={(e) => handleNatInputChange(e.target.value)}
-                      placeholder="Type your numeric answer..." 
+                      placeholder="Type your answer..." 
                     />
                   </div>
                 ) : (

@@ -6,7 +6,7 @@ import QuestionIntelligenceBadge from '../components/QuestionIntelligenceBadge';
 import { useScore } from '../contexts/ScoreContext';
 import { useUserData } from '../contexts/UserDataContext';
 import { selectNextQuestions, getAdaptiveSummary } from '../utils/adaptiveEngine';
-import { QuestionBankRegistry, MECH_TOPIC_GROUPS } from '../data/questionBankRegistry';
+import { QuestionBankRegistry, MECH_TOPIC_GROUPS, getBankByCategory } from '../data/questionBankRegistry';
 import { formatMathHtml, shuffleQuestionOptions } from '../utils/mathUtils';
 import { db } from '../firebase';
 import { collection, getDocs } from 'firebase/firestore';
@@ -21,8 +21,29 @@ const questionBankCache = {};
 
 const CATEGORIES = [
   { key: 'Mechanical Engineering', label: 'Mech Engg', emoji: '🔩' },
+  { key: 'CAT Quant', label: 'CAT Quant', emoji: '📐' },
+  { key: 'CAT DILR', label: 'CAT DILR', emoji: '🧩' },
+  { key: 'CAT VARC', label: 'CAT VARC', emoji: '📖' },
+  { key: 'Quantitative Aptitude', label: 'Aptitude', emoji: '📊' },
+  { key: 'Logical Reasoning', label: 'Logical', emoji: '🧠' },
   { key: 'bookmarked', label: 'Bookmarked', emoji: '⭐' }
 ];
+
+function checkNatCorrect(q, userInput) {
+  if (!q) return false;
+  const rawTarget = q.correctAnswer ?? q.answer ?? q.correct;
+  if (rawTarget === undefined || rawTarget === null || rawTarget === '') return true;
+  const uStr = String(userInput ?? '').trim().toLowerCase();
+  const tStr = String(rawTarget).trim().toLowerCase();
+  if (!uStr) return false;
+  if (uStr === tStr) return true;
+  const uNum = parseFloat(uStr);
+  const tNum = parseFloat(tStr);
+  if (!Number.isNaN(uNum) && !Number.isNaN(tNum)) {
+    return Math.abs(uNum - tNum) <= 0.05;
+  }
+  return false;
+}
 
 const DIFFICULTIES = ['all', 'LOW', 'MEDIUM', 'HIGH'];
 
@@ -59,6 +80,7 @@ export default function OAPractice() {
     if (catParam) {
       setCategory(catParam);
       if (topicParam) setTopic(topicParam);
+      else setTopic('all');
     } else {
       setCategory('Mechanical Engineering');
       setTopic('all');
@@ -325,43 +347,42 @@ Respond ONLY with the JSON object, no markdown fences.`;
       let pool = [];
 
       if (category === 'all' || category === 'bookmarked') {
-        const enabledBanks = QuestionBankRegistry.filter(b => b.enabled);
-        const randomBank = enabledBanks[Math.floor(Math.random() * enabledBanks.length)];
-        const firstPool = await loadBank(randomBank, topic, difficulty);
-        pool = [...firstPool];
-        const remainingBanks = enabledBanks.filter(b => b.id !== randomBank.id);
-        const remainingPools = await Promise.all(
-          remainingBanks.map(b => loadBank(b, topic, difficulty))
+        const coreIds = ['mechanical', 'cat_quant', 'cat_dilr', 'cat_varc', 'quantitative', 'logical'];
+        const enabledBanks = QuestionBankRegistry.filter(b => b.enabled && coreIds.includes(b.id));
+        const loadedPools = await Promise.all(
+          enabledBanks.map(b => loadBank(b, topic, difficulty))
         );
-        remainingPools.forEach(p => { pool = pool.concat(p); });
+        pool = loadedPools.flat();
       } else {
-        const bankEntry = QuestionBankRegistry.find(
-          b => b.categoryKey === category || b.label === category
-        );
+        const bankEntry = getBankByCategory(category) || getBankByCategory('Mechanical Engineering');
         if (bankEntry) {
           pool = await loadBank(bankEntry, topic, difficulty);
         }
       }
 
       setDebugPoolLength(pool ? pool.length : -1);
-      console.log("Pool loaded. Size:", pool.length);
 
-      const uniqueTopics = ['all', ...MECH_TOPIC_GROUPS.map(g => g.group)].sort();
-      setAvailableTopics(uniqueTopics);
+      const resolvedCat = getBankByCategory(category)?.categoryKey || category;
+      if (resolvedCat === 'Mechanical Engineering') {
+        setAvailableTopics(['all', ...MECH_TOPIC_GROUPS.map(g => g.group)].sort());
+      } else {
+        const dynamicTopics = Array.from(new Set(pool.map(q => q.topic).filter(Boolean))).sort();
+        setAvailableTopics(['all', ...dynamicTopics]);
+      }
 
       const qList = new Set();
       try {
         const qSnap = await Promise.race([
           getDocs(collection(db, 'quarantined_questions')),
-          new Promise((_, reject) => setTimeout(() => reject(new Error('Firestore timeout')), 1500))
+          new Promise((_, reject) => setTimeout(() => reject(new Error('Firestore timeout')), 1200))
         ]);
         qSnap.forEach(d => qList.add(d.id.toString()));
       } catch (e) {
-        console.warn("Quarantine list unavailable, skipping:", e.message);
+        // Ignore quarantine fetch errors offline
       }
 
       let filtered = qList.size > 0
-        ? pool.filter(q => !qList.has(q.id.toString()))
+        ? pool.filter(q => !qList.has(String(q.id)))
         : pool;
 
       if (qType === 'NAT') {
@@ -373,13 +394,24 @@ Respond ONLY with the JSON object, no markdown fences.`;
       }
 
       if (category === 'bookmarked') {
-        filtered = filtered.filter(q => scoreDataRef.current?.bookmarked?.includes(q.id));
+        const bookmarkedSet = new Set((scoreDataRef.current?.bookmarked || []).map(String));
+        filtered = filtered.filter(q => bookmarkedSet.has(String(q.id)));
       }
       if (difficulty !== 'all') {
-        filtered = filtered.filter(q => q.difficulty === difficulty);
+        filtered = filtered.filter(q => (q.difficulty || '').toUpperCase() === difficulty.toUpperCase());
       }
       if (topic !== 'all') {
-        filtered = filtered.filter(q => q.topic === topic);
+        const groupMatch = MECH_TOPIC_GROUPS.find(g => g.group === topic);
+        const allowedTopics = groupMatch
+          ? new Set([topic.toLowerCase(), ...groupMatch.topics.map(t => t.name.toLowerCase())])
+          : new Set([topic.toLowerCase()]);
+        const topicFiltered = filtered.filter(q =>
+          allowedTopics.has((q.topic || '').toLowerCase()) ||
+          (q.topic || '').toLowerCase().includes(topic.toLowerCase())
+        );
+        if (topicFiltered.length > 0) {
+          filtered = topicFiltered;
+        }
       }
 
       setDebugFilteredLength(filtered ? filtered.length : -1);
@@ -434,8 +466,8 @@ Respond ONLY with the JSON object, no markdown fences.`;
       return;
     }
     loadActivePool();
-  // Only re-run when actual filter values change, NOT on every render
-  }, [category, difficulty, topic, isAdaptive, isSessionActive]);
+  // Re-run whenever active filter values change
+  }, [category, difficulty, topic, isAdaptive, qType, isSessionActive]);
 
   const handleRegenerateQuiz = () => {
     loadActivePool();
@@ -543,7 +575,7 @@ Respond ONLY with the JSON object, no markdown fences.`;
     setIsTimerRunning(false);
 
     const selOriginal = sel;
-    const isCorrect = isNat ? true : sel === question.correct;
+    const isCorrect = isNat ? checkNatCorrect(question, sel) : sel === question.correct;
     const solveTimeMs = (60 - timeLeft) * 1000;
     const confidence = confidences[question.id] || null;
     const finalTimeline = [
@@ -629,19 +661,11 @@ Respond ONLY with the JSON object, no markdown fences.`;
     return (
       <div className="page-content oa-practice">
         <div className="empty-state">
-          <p>No questions found for this filter. Try a different category or difficulty.</p>
-          <div style={{ padding: '1rem', background: '#222', color: '#0f0', fontFamily: 'monospace', textAlign: 'left', marginTop: '1rem', whiteSpace: 'pre-wrap', wordBreak: 'break-all', fontSize: '12px' }}>
-            DEBUG INFO:
-            {`\nCategory: "${category}"`}
-            {`\nDifficulty: "${difficulty}"`}
-            {`\nTopic: "${topic}"`}
-            {`\nPoolLength: ${debugPoolLength}`}
-            {`\nFilteredLength: ${debugFilteredLength}`}
-            {`\nQuizLength: ${quizQuestions.length}`}
-            {`\nLoadError: ${loadError}`}
-            {`\nURL Search: ${window.location.search}`}
-          </div>
-          <button className="btn btn-ghost" onClick={handleReset}><RotateCcw size={16} /> Reset Filters</button>
+          <h3>No questions found for this filter</h3>
+          <p>Try switching to another category, topic, or difficulty.</p>
+          <button type="button" className="btn btn-primary" onClick={handleReset}>
+            <RotateCcw size={16} /> Reset Filters
+          </button>
         </div>
       </div>
     );
@@ -922,25 +946,47 @@ Respond ONLY with the JSON object, no markdown fences.`;
       )}
       <header className="practice-header">
         <div>
-          <h1>Practice Mode 🎯</h1>
+          <h1>Practice Mode</h1>
           <p className="practice-subtitle">
-            {quizQuestions.length} questions in this quiz {isAdaptive && '(Adaptive Mode)'}
+            {category} · {quizQuestions.length} questions {isAdaptive ? '· Adaptive' : ''}
           </p>
         </div>
         <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap' }}>
           <button
+            type="button"
             className={`toggle-adaptive-btn ${isAdaptive ? 'active' : ''}`}
             onClick={() => setIsAdaptive(!isAdaptive)}
             title="Toggle Adaptive Practice Engine"
           >
-            <Brain size={16} /> Adaptive Practice
+            <Brain size={16} /> Adaptive
           </button>
 
-          <button className="btn btn-ghost" onClick={() => setShowFilters(!showFilters)}>
+          <button type="button" className="btn btn-secondary btn-sm" onClick={() => setShowFilters(!showFilters)}>
             <Filter size={16} /> Filters
           </button>
         </div>
       </header>
+
+      {/* Quick 1-Click Track Switcher (Mechanical & CAT) */}
+      <div className="practice-category-strip" role="tablist" aria-label="Question banks">
+        {CATEGORIES.map((c) => (
+          <button
+            key={c.key}
+            type="button"
+            role="tab"
+            aria-selected={category === c.key}
+            className={`pill ${category === c.key ? 'active' : ''}`}
+            onClick={() => {
+              setTopic('all');
+              setCategory(c.key);
+              setSearchParams({ cat: c.key });
+            }}
+          >
+            <span>{c.emoji}</span>
+            <span>{c.label}</span>
+          </button>
+        ))}
+      </div>
 
       {isAdaptive && (
         <div className="adaptive-mode-banner">
@@ -1327,11 +1373,27 @@ Respond ONLY with the JSON object, no markdown fences.`;
               questionId={question.id} 
             />
 
-            {submitted && (
-              <div className={`result-box ${selectedOriginalIdx === question.correct ? 'correct' : 'incorrect'}`}>
+            {submitted && (() => {
+              const isNat = question.type === 'NAT' || !displayOptions || displayOptions.length === 0;
+              const isSubmittedCorrect = isNat
+                ? checkNatCorrect(question, natAnswers[question.id])
+                : selectedOriginalIdx === question.correct;
+              const expectedAnswerDisplay = isNat
+                ? (question.correctAnswer ?? question.answer ?? question.correct ?? '—')
+                : String.fromCharCode(65 + displayCorrect);
+
+              return (
+              <div className={`result-box ${isSubmittedCorrect ? 'correct' : 'incorrect'}`}>
                 <div className="result-header">
-                  <h3>{selectedOriginalIdx === question.correct ? 'Correct! 🎉' : 'Incorrect'}</h3>
-                  {selectedOriginalIdx === question.correct ? <span className="xp-gain">+10 XP</span> : null}
+                  <h3>{isSubmittedCorrect ? 'Correct!' : 'Incorrect'}</h3>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem' }}>
+                    {isNat && (
+                      <span className="badge badge-success">
+                        Answer: {String(expectedAnswerDisplay)}
+                      </span>
+                    )}
+                    {isSubmittedCorrect ? <span className="xp-gain">+10 XP</span> : null}
+                  </div>
                 </div>
 
                 <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap', marginBottom: '1rem' }}>
@@ -1343,21 +1405,29 @@ Respond ONLY with the JSON object, no markdown fences.`;
                     return <span className="badge" style={{ background: '#d63031', color: '#fff' }}>⏰ Time Pressure</span>;
                   })()}
 
-                  {confidences[question.id] === 'Sure' && selectedOriginalIdx !== question.correct && (
+                  {confidences[question.id] === 'Sure' && !isSubmittedCorrect && (
                     <span className="badge" style={{ background: 'var(--warning)', color: '#000' }}>
                       ⚠️ Misconception signal — you were confident but incorrect
                     </span>
                   )}
-                  {(confidences[question.id] === 'Guess' || confidences[question.id] === 'Unsure') && selectedOriginalIdx === question.correct && (
+                  {(confidences[question.id] === 'Guess' || confidences[question.id] === 'Unsure') && isSubmittedCorrect && (
                     <span className="badge" style={{ background: 'var(--secondary)', color: '#fff' }}>
                       💡 Lucky guess — queued for spaced repetition review
                     </span>
                   )}
                 </div>
 
-                {question.explanation && (
-                  <div className="explanation" style={{ display: 'none' }}>
-                    <strong>Explanation:</strong>
+                {question.explanation && question.explanation !== 'Coming soon' && (
+                  <div className="explanation" style={{
+                    background: 'var(--surface-subtle)',
+                    border: '1px solid var(--border)',
+                    borderRadius: '10px',
+                    padding: '1rem 1.15rem',
+                    marginBottom: '1rem',
+                    textAlign: 'left',
+                    lineHeight: 1.65
+                  }}>
+                    <strong style={{ display: 'block', marginBottom: '0.4rem', color: 'var(--text-primary)' }}>Solution &amp; Explanation</strong>
                     <div dangerouslySetInnerHTML={{ __html: formatMathHtml(question.explanation) }} />
                   </div>
                 )}
@@ -1365,9 +1435,11 @@ Respond ONLY with the JSON object, no markdown fences.`;
                 {/* AI Tutor Card — Live Gemini AI with Model Selector */}
                 {(() => {
                   const ai = aiAnalysis[question.id];
-                  const isWrong = selectedOriginalIdx !== question.correct;
-                  const correctDisplayLetter = String.fromCharCode(65 + displayCorrect);
-                  const selectedDisplayLetter = selected !== null ? String.fromCharCode(65 + selected) : null;
+                  const isWrong = !isSubmittedCorrect;
+                  const correctDisplayLetter = isNat ? String(expectedAnswerDisplay) : String.fromCharCode(65 + displayCorrect);
+                  const selectedDisplayLetter = isNat
+                    ? (natAnswers[question.id] || '—')
+                    : (selected !== null ? String.fromCharCode(65 + selected) : null);
 
                   return (
                     <div className="ai-tutor-card" style={{
@@ -1393,26 +1465,28 @@ Respond ONLY with the JSON object, no markdown fences.`;
                         {isWrong && (
                           <div className="insight-box danger" style={{ background: 'rgba(239, 68, 68, 0.05)', borderLeft: '3px solid var(--danger)', padding: '1rem', borderRadius: '0 8px 8px 0' }}>
                             <strong style={{ display: 'block', color: 'var(--danger)', marginBottom: '0.5rem', fontSize: '0.85rem', textTransform: 'uppercase' }}>
-                              Why Option {selectedDisplayLetter} is Incorrect
+                              Why {isNat ? `"${selectedDisplayLetter}"` : `Option ${selectedDisplayLetter}`} is Incorrect
                             </strong>
                             <p style={{ margin: 0, fontSize: '0.9rem', color: 'var(--text-secondary)' }}>
                               {ai?.loading
                                 ? <span style={{ opacity: 0.5 }}>Analyzing your specific mistake…</span>
-                                : (ai?.whySelected || question.ai_wrong || `Option ${selectedDisplayLetter} is a common trap — double check your calculation steps.`)}
+                                : (ai?.whySelected || question.ai_wrong || `Double check your calculation steps against the verified solution.`)}
                             </p>
                           </div>
                         )}
                         <div className="insight-box success" style={{ background: 'rgba(16, 185, 129, 0.05)', borderLeft: '3px solid var(--success)', padding: '1rem', borderRadius: '0 8px 8px 0' }}>
                           <strong style={{ display: 'block', color: 'var(--success)', marginBottom: '0.5rem', fontSize: '0.85rem', textTransform: 'uppercase' }}>
-                            Why Option {correctDisplayLetter} is Correct
+                            Why {isNat ? `Answer ${correctDisplayLetter}` : `Option ${correctDisplayLetter}`} is Correct
                           </strong>
-                          <p style={{ margin: 0, fontSize: '0.9rem', color: 'var(--text-secondary)' }}>
-                            {ai?.loading
-                              ? <span style={{ opacity: 0.5 }}>Generating detailed explanation…</span>
-                              : (ai?.whyCorrect || question.ai_correct || (question.explanation && question.explanation !== 'Coming soon'
-                                ? question.explanation
-                                : `Option ${correctDisplayLetter} follows directly from the correct application of the relevant formula.`))}
-                          </p>
+                          <div style={{ margin: 0, fontSize: '0.9rem', color: 'var(--text-secondary)' }}
+                            dangerouslySetInnerHTML={{
+                              __html: ai?.loading
+                                ? '<span style="opacity:0.5">Generating detailed explanation…</span>'
+                                : formatMathHtml(ai?.whyCorrect || question.ai_correct || (question.explanation && question.explanation !== 'Coming soon'
+                                    ? question.explanation
+                                    : `${isNat ? `Value ${correctDisplayLetter}` : `Option ${correctDisplayLetter}`} follows directly from the correct application of the relevant concept.`))
+                            }}
+                          />
                         </div>
                       </div>
 
@@ -1449,7 +1523,8 @@ Respond ONLY with the JSON object, no markdown fences.`;
                 })()}
 
               </div>
-            )}
+              );
+            })()}
 
             {!submitted && selected !== null && (
               <div className="confidence-tracking-section" style={{

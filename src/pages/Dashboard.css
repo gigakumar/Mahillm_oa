@@ -493,6 +493,33 @@
   }
 }
 
+.simple-goal-track {
+  width: 100%;
+  height: 8px;
+  border-radius: 999px;
+  background: var(--surface-track);
+  overflow: hidden;
+}
+
+.simple-goal-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--accent) 0%, var(--secondary) 100%);
+  transition: width 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.cat-tracks-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1rem;
+}
+
+@media (max-width: 1080px) {
+  .cat-tracks-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
 /* Native <dialog> Daily Goal Modal */
 .goal-dialog {
   margin: auto;

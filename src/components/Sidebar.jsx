@@ -5,25 +5,13 @@ import {
   ClipboardCheck,
   BookMarked,
   User,
-  Calendar,
   Sun,
   Moon,
   Sparkles,
-  Swords,
   Brain,
   Layers,
-  Compass,
   Bookmark,
-  Activity,
-  Mic,
-  Target,
-  GraduationCap,
-  Clock,
-  Boxes,
-  Trophy,
   BarChart3,
-  Cpu,
-  History,
   PanelLeftClose,
   PanelLeftOpen,
   X
@@ -37,7 +25,7 @@ export default function Sidebar({ mobileOpen, setMobileOpen, collapsed = false, 
   const location = useLocation();
   const navigate = useNavigate();
   const { user } = useAuth();
-  const { theme, toggleTheme, uiMode, setUiMode } = useTheme();
+  const { theme, toggleTheme } = useTheme();
   const { mistakes } = useUserData();
 
   const unresolvedCount = Object.values(mistakes || {}).filter((m) => !m.isResolved).length;
@@ -59,55 +47,33 @@ export default function Sidebar({ mobileOpen, setMobileOpen, collapsed = false, 
 
   const navGroups = [
     {
-      title: 'Overview',
+      title: 'Practice',
       items: [
-        { path: '/', label: 'Command Home', icon: Home },
-        { path: '/planner', label: 'Study Planner', icon: Calendar },
-        { path: '/intelligence', label: 'AI Intelligence', icon: Cpu },
-        { path: '/stats', label: 'Analytics & XP', icon: BarChart3 },
-      ],
-    },
-    {
-      title: 'Practice & Mastery',
-      items: [
-        { path: '/tests', label: 'Tests & Mocks', icon: ClipboardCheck },
+        { path: '/', label: 'Home', icon: Home },
         { path: '/oa-practice', label: 'Practice & PYQs', icon: Sparkles },
+        { path: '/tests', label: 'Mock Tests', icon: ClipboardCheck },
         { path: '/revision', label: 'Spaced Revision', icon: Brain },
         { path: '/mistakes', label: 'Mistake Notebook', icon: BookMarked, badge: unresolvedCount },
-        { path: '/bookmarks', label: 'Starred PYQs', icon: Bookmark },
       ],
     },
     {
-      title: 'Arenas & Focus',
+      title: 'Reference & Progress',
       items: [
-        { path: '/duel', label: '1v1 Speed Duel', icon: Swords },
-        { path: '/boss-fight', label: 'Boss Fight Arena', icon: Target },
-        { path: '/mock-interview', label: 'AI Mock Interview', icon: Mic },
-        { path: '/focus', label: 'Engine Focus Room', icon: Moon },
-        { path: '/leaderboard', label: 'Leaderboard', icon: Trophy },
-      ],
-    },
-    {
-      title: 'Predictors & Reference',
-      items: [
-        { path: '/readiness', label: 'Readiness Radar', icon: Activity },
-        { path: '/timeline', label: 'Study Timeline', icon: History },
+        { path: '/stats', label: 'Progress & Stats', icon: BarChart3 },
         { path: '/formulas', label: 'Formula Sheets', icon: Layers },
-        { path: '/syllabus', label: 'GATE Syllabus', icon: Target },
-        { path: '/gate-predictor', label: 'GATE Predictor', icon: Compass },
-        { path: '/college-predictor', label: 'M.Tech Predictor', icon: GraduationCap },
-        { path: '/exam-strategy', label: 'Exam Strategy', icon: Clock },
+        { path: '/bookmarks', label: 'Bookmarked', icon: Bookmark },
       ],
     },
   ];
 
-  const displayName = user?.displayName || user?.email?.split('@')[0] || 'GATE Aspirant';
-  const initials = displayName
-    .split(/\s+/)
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((p) => p[0].toUpperCase())
-    .join('') || 'M';
+  const displayName = user?.displayName || user?.email?.split('@')[0] || 'Aspirant';
+  const initials =
+    displayName
+      .split(/\s+/)
+      .filter(Boolean)
+      .slice(0, 2)
+      .map((p) => p[0].toUpperCase())
+      .join('') || 'M';
 
   return (
     <>
@@ -132,7 +98,7 @@ export default function Sidebar({ mobileOpen, setMobileOpen, collapsed = false, 
               navigate('/');
               setMobileOpen(false);
             }}
-            title="Go to Command Home"
+            title="Go to Home"
           >
             <div className="brand-icon-box">
               <img src="/logo.png" alt="" className="brand-logo-img" />
@@ -166,7 +132,7 @@ export default function Sidebar({ mobileOpen, setMobileOpen, collapsed = false, 
           </button>
         </div>
 
-        {/* Primary Navigation */}
+        {/* Streamlined Primary Navigation */}
         <nav className="sidebar-nav" aria-label="Primary">
           {navGroups.map((group) => (
             <div key={group.title} className="nav-group">
@@ -203,29 +169,6 @@ export default function Sidebar({ mobileOpen, setMobileOpen, collapsed = false, 
 
         {/* Bottom Controls */}
         <div className="sidebar-footer">
-          {!collapsed && (
-            <div className="ui-style-switcher" role="group" aria-label="Visual style mode">
-              <button
-                type="button"
-                className={`ui-style-btn ${uiMode === 'modern' ? 'active' : ''}`}
-                aria-pressed={uiMode === 'modern'}
-                onClick={() => setUiMode('modern')}
-              >
-                <Sparkles size={13} aria-hidden="true" />
-                <span>Studio UI</span>
-              </button>
-              <button
-                type="button"
-                className={`ui-style-btn ${uiMode === 'classic' ? 'active' : ''}`}
-                aria-pressed={uiMode === 'classic'}
-                onClick={() => setUiMode('classic')}
-              >
-                <Boxes size={13} aria-hidden="true" />
-                <span>3D Matrix</span>
-              </button>
-            </div>
-          )}
-
           <button
             type="button"
             className="theme-toggle-btn"
@@ -234,7 +177,7 @@ export default function Sidebar({ mobileOpen, setMobileOpen, collapsed = false, 
             title={theme === 'dark' ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
           >
             {theme === 'dark' ? <Sun size={15} aria-hidden="true" /> : <Moon size={15} aria-hidden="true" />}
-            {!collapsed && <span>{theme === 'dark' ? 'Light Paper' : 'Dark Blueprint'}</span>}
+            {!collapsed && <span>{theme === 'dark' ? 'Light Mode' : 'Dark Mode'}</span>}
           </button>
 
           <Link
@@ -254,7 +197,7 @@ export default function Sidebar({ mobileOpen, setMobileOpen, collapsed = false, 
             {!collapsed && (
               <div className="sidebar-user-meta">
                 <span className="sidebar-user-name">{displayName}</span>
-                <span className="sidebar-user-role">GATE ME · Profile</span>
+                <span className="sidebar-user-role">Account &amp; Settings</span>
               </div>
             )}
             {!collapsed && <User size={14} className="sidebar-user-caret" aria-hidden="true" />}

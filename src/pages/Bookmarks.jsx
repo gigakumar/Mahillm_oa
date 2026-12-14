@@ -31,16 +31,23 @@ export default function Bookmarks() {
       }
 
       try {
-        const [me, qa, di, dilr, lr] = await Promise.all([
-          fetch('/data/mechEngQuestions.json').then(r => r.json()),
-          fetch('/data/quantsQuestions.json').then(r => r.json()),
-          fetch('/data/dataInterpretationQuestions.json').then(r => r.json()),
-          fetch('/data/dilrQuestions.json').then(r => r.json()),
-          fetch('/data/logicalReasoningQuestions.json').then(r => r.json())
-        ]);
+        const paths = [
+          '/data/mechEngQuestions.json',
+          '/data/cat_quant.json',
+          '/data/cat_dilr.json',
+          '/data/cat_varc.json',
+          '/data/quantsQuestions.json',
+          '/data/dataInterpretationQuestions.json',
+          '/data/dilrQuestions.json',
+          '/data/logicalReasoningQuestions.json'
+        ];
+        const pools = await Promise.all(
+          paths.map(p => fetch(p).then(r => (r.ok ? r.json() : [])).catch(() => []))
+        );
 
-        const allQs = [...me, ...qa, ...di, ...dilr, ...lr];
-        const matched = allQs.filter(q => bookmarkedIds.includes(q.id) || bookmarkedIds.includes(q.id.toString()));
+        const allQs = pools.flat();
+        const bookmarkedSet = new Set(bookmarkedIds.map(String));
+        const matched = allQs.filter(q => bookmarkedSet.has(String(q.id)));
 
         setBookmarkedList(matched);
       } catch (err) {

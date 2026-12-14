@@ -47,7 +47,7 @@ export default function MathRenderer({ text, formula, inline = false, className 
     }
 
     // Auto-wrap loose un-delimited LaTeX commands like \Delta U or \sigma in sentences
-    if (isEnglishSentence && !raw.includes('$') && raw.includes('\\')) {
+    if (isEnglishSentence && !raw.includes('$') && !raw.includes('\\(') && !raw.includes('\\[') && raw.includes('\\')) {
       raw = raw.replace(/(\\([a-zA-Z]+)(?:\s+[a-zA-Z0-9]+)?)/g, '$$$1$$');
     }
 

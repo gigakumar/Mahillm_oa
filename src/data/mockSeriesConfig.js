@@ -1,89 +1,84 @@
 /**
  * Mock Test Series Configuration
- *
- * Defines scheduled exams with specific unlock dates, durations, negative marking rules,
- * question counts, and subject distributions.
+ * Defines full-syllabus GATE Mechanical, CAT, and OA mock tests.
  */
 
 export const MOCK_TESTS = [
   {
-    id: "mahi_oa_mock_01",
-    name: "Mahi OA Mock 01",
-    unlockDate: "2026-07-01T00:00:00Z", // Past date, unlocked
-    duration: 60, // in minutes
-    count: 30, // total questions
+    id: "cat_full_mock_01",
+    name: "CAT Full-Length Mock 01",
+    unlockDate: "2026-07-01T00:00:00Z",
+    duration: 60,
+    count: 45,
     negativeMarking: true,
-    description: "Full syllabus mock covering Core Engineering, Quant, Reasoning, and Data Interpretation.",
+    description: "Timed CAT simulation balanced across Quantitative Aptitude, DILR sets, and VARC passages (includes TITA).",
     distribution: {
-      "Mechanical Engineering": 40, // 40% of questions
-      "Quantitative Aptitude": 30,
-      "Logical Reasoning": 20,
-      "Data Interpretation": 10
-    }
+      "CAT Quant": 34,
+      "CAT DILR": 33,
+      "CAT VARC": 33,
+    },
   },
   {
-    id: "mech_core_mock_01",
-    name: "Mechanical Core Mock 01",
-    unlockDate: "2026-07-06T12:00:00Z", // Future date relative to July 5, 2026
-    duration: 45,
-    count: 25,
+    id: "cat_quant_sectional_01",
+    name: "CAT Quant PYQ Sectional",
+    unlockDate: "2026-07-01T00:00:00Z",
+    duration: 40,
+    count: 22,
     negativeMarking: true,
-    description: "Focus exam targeting Mechanical Engineering core topics: Thermodynamics, SOM, Heat Transfer.",
+    description: "22 official CAT Quantitative Aptitude questions (Arithmetic, Algebra, Geometry & Number System).",
     distribution: {
-      "Mechanical Engineering": 100
-    }
+      "CAT Quant": 100,
+    },
   },
   {
-    id: "aptitude_sprint_01",
-    name: "Aptitude Sprint 01",
-    unlockDate: "2026-07-08T09:00:00Z",
-    duration: 30,
+    id: "cat_dilr_sectional_01",
+    name: "CAT DILR Set Sectional",
+    unlockDate: "2026-07-01T00:00:00Z",
+    duration: 40,
     count: 20,
-    negativeMarking: false,
-    description: "Speed run targeting Quantitative Aptitude and Logical Reasoning. No negative marks.",
-    distribution: {
-      "Quantitative Aptitude": 60,
-      "Logical Reasoning": 40
-    }
-  },
-  {
-    id: "grad_engineer_mock_01",
-    name: "Graduate Engineer Mock 01",
-    unlockDate: "2026-07-12T00:00:00Z",
-    duration: 90,
-    count: 50,
     negativeMarking: true,
-    description: "Comprehensive 50-question mock simulating standard corporate Graduate Engineer Trainee (GET) tests.",
+    description: "20 CAT Data Interpretation & Logical Reasoning questions with full caselet tables and constraints.",
     distribution: {
-      "Mechanical Engineering": 30,
-      "Quantitative Aptitude": 30,
-      "Logical Reasoning": 20,
-      "DILR": 20
-    }
+      "CAT DILR": 100,
+    },
   },
   {
-    id: "advanced_thermo_mock_01",
-    name: "Advanced Thermodynamics Mock",
-    unlockDate: "2026-08-05T09:00:00Z",
-    duration: 45,
-    count: 25,
+    id: "cat_varc_sectional_01",
+    name: "CAT VARC PYQ Sectional",
+    unlockDate: "2026-07-01T00:00:00Z",
+    duration: 40,
+    count: 24,
     negativeMarking: true,
-    description: "Deep-dive mock on Thermodynamics and Heat Transfer — the most common weak point for GATE & PSU aspirants.",
-    distribution: { "Mechanical Engineering": 100 }
+    description: "24 CAT Reading Comprehension, Para Summary, Para Jumbles & Critical Reasoning questions.",
+    distribution: {
+      "CAT VARC": 100,
+    },
   },
   {
-    id: "full_syllabus_mock_02",
-    name: "Mahi OA Mock 02",
-    unlockDate: "2026-08-15T00:00:00Z",
+    id: "mahi_oa_mock_01",
+    name: "GATE + Placement OA Mock 01",
+    unlockDate: "2026-07-01T00:00:00Z",
     duration: 60,
     count: 30,
     negativeMarking: true,
-    description: "Second full-syllabus mock with updated question pool and harder aptitude section.",
+    description: "Full syllabus mock covering Core Mechanical Engineering, Quant, Reasoning, and Data Interpretation.",
     distribution: {
       "Mechanical Engineering": 40,
       "Quantitative Aptitude": 30,
       "Logical Reasoning": 20,
-      "Data Interpretation": 10
-    }
-  }
+      "Data Interpretation": 10,
+    },
+  },
+  {
+    id: "mech_core_mock_01",
+    name: "GATE Mechanical Core Mock 01",
+    unlockDate: "2026-07-01T00:00:00Z",
+    duration: 45,
+    count: 25,
+    negativeMarking: true,
+    description: "Focus exam targeting Mechanical Engineering core topics: Thermodynamics, SOM, Heat Transfer, and Fluids.",
+    distribution: {
+      "Mechanical Engineering": 100,
+    },
+  },
 ];

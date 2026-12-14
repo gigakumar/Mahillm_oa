@@ -17,14 +17,12 @@ import CustomTestBuilder from '../components/tests/CustomTestBuilder';
 import './Tests.css';
 
 const PRESETS = [
-  { id: 'quick', name: 'Quick Test ⚡', desc: '10 random questions, 15 minutes. Great for a quick daily sprint.', count: 10, time: 15, dist: { ME: 40, QA: 30, LR: 20, DI: 10 } },
-  { id: 'standard', name: 'Standard OA 📋', desc: '30 questions, 45 minutes. Mimics typical first-round placement assessments.', count: 30, time: 45, dist: { ME: 50, QA: 20, LR: 15, DI: 15 } },
-  { id: 'full', name: 'Full OA Simulation 🏆', desc: '50 questions, 60 minutes. High-pressure mixed placement simulation.', count: 50, time: 60, dist: { ME: 60, QA: 20, LR: 10, DI: 10 } },
-  { id: 'mechanical', name: 'Mechanical Technical 🔩', desc: '50 core mechanical engineering questions, 60 minutes. Gate/PSU format.', count: 50, time: 60, dist: { ME: 100, QA: 0, LR: 0, DI: 0 } },
-  { id: 'thermo_special', name: 'Thermodynamics & Heat Transfer 🌡️', desc: '20 targeted thermal engineering questions, 30 minutes.', count: 20, time: 30, dist: { ME: 100, QA: 0, LR: 0, DI: 0 } },
-  { id: 'som_design', name: 'SOM & Machine Design ⚙️', desc: '20 solid mechanics & machine element questions, 30 minutes.', count: 20, time: 30, dist: { ME: 100, QA: 0, LR: 0, DI: 0 } },
-  { id: 'fluids_sprint', name: 'Fluid Mechanics & Hydraulics 🌊', desc: '20 fluid dynamics & turbo-machinery questions, 30 minutes.', count: 20, time: 30, dist: { ME: 100, QA: 0, LR: 0, DI: 0 } },
-  { id: 'aptitude', name: 'General Aptitude Round 🧮', desc: '30 general aptitude & reasoning questions, 30 minutes.', count: 30, time: 30, dist: { ME: 0, QA: 50, LR: 30, DI: 20 } }
+  { id: 'cat_full', name: 'CAT Full Mock 🎯', desc: '45 CAT questions (QA + DILR + VARC), 60 minutes.', count: 45, time: 60, dist: { 'CAT Quant': 34, 'CAT DILR': 33, 'CAT VARC': 33 } },
+  { id: 'cat_qa', name: 'CAT Quant Sprint 📐', desc: '22 CAT Quantitative Aptitude PYQs, 40 minutes.', count: 22, time: 40, dist: { 'CAT Quant': 100 } },
+  { id: 'cat_dilr', name: 'CAT DILR Sprint 🧩', desc: '20 CAT DILR questions, 40 minutes.', count: 20, time: 40, dist: { 'CAT DILR': 100 } },
+  { id: 'cat_varc', name: 'CAT VARC Sprint 📖', desc: '24 CAT VARC questions, 40 minutes.', count: 24, time: 40, dist: { 'CAT VARC': 100 } },
+  { id: 'quick', name: 'Quick Mixed Test ⚡', desc: '10 random questions, 15 minutes.', count: 10, time: 15, dist: { 'Mechanical Engineering': 40, 'Quantitative Aptitude': 30, 'Logical Reasoning': 20, 'Data Interpretation': 10 } },
+  { id: 'mechanical', name: 'GATE Mechanical Core 🔩', desc: '50 core mechanical engineering questions, 60 minutes.', count: 50, time: 60, dist: { 'Mechanical Engineering': 100 } },
 ];
 
 export default function Tests() {
@@ -272,7 +270,19 @@ export default function Tests() {
                     <div key={p.id} className="preset-card card card-interactive" style={{ padding: '1.5rem' }}>
                       <h3>{p.name}</h3>
                       <p style={{ color: 'var(--text-secondary)', fontSize: '0.9rem', margin: '0.5rem 0' }}>{p.desc}</p>
-                      <button className="btn btn-primary mt-3" onClick={() => navigate('/tests/session')}>Start Preset</button>
+                      <button
+                        type="button"
+                        className="btn btn-primary mt-3"
+                        onClick={() => handleStartMock({
+                          name: p.name,
+                          duration: p.time,
+                          count: p.count,
+                          negativeMarking: true,
+                          distribution: p.dist,
+                        })}
+                      >
+                        Start Preset
+                      </button>
                     </div>
                   ))}
                 </div>

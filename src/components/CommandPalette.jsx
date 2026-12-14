@@ -6,54 +6,36 @@ import {
   ClipboardCheck,
   BookMarked,
   Layers,
-  Activity,
-  Mic,
-  Swords,
-  Compass,
-  Calendar,
+  Brain,
   Zap,
   ArrowRight,
   X,
-  Cpu,
   BarChart3,
-  Trophy,
-  Target,
-  Bookmark,
-  History,
-  Moon
+  Bookmark
 } from 'lucide-react';
 import './CommandPalette.css';
 
 const QUICK_ACTIONS = [
-  { id: 'practice', title: 'Practice & PYQs', sub: 'Adaptive & topic practice questions', icon: Sparkles, color: '#3b82f6', path: '/oa-practice' },
-  { id: 'tests', title: 'Tests & Mocks Portal', sub: 'Full OA simulations & exam presets', icon: ClipboardCheck, color: '#0ea5e9', path: '/tests' },
-  { id: 'intelligence', title: 'AI Intelligence Engine', sub: 'Cognitive diagnostics & mastery signals', icon: Cpu, color: '#8b5cf6', path: '/intelligence' },
-  { id: 'stats', title: 'Analytics & XP', sub: 'Solve velocity, accuracy & streaks', icon: BarChart3, color: '#10b981', path: '/stats' },
-  { id: 'formulas', title: 'Formula Revision Hub', sub: 'Interactive LaTeX sheets & flashcards', icon: Layers, color: '#14b8a6', path: '/formulas' },
-  { id: 'readiness', title: 'Readiness & Skill Radar', sub: 'Study heatmap & company target readiness', icon: Activity, color: '#f59e0b', path: '/readiness' },
-  { id: 'mistakes', title: 'Mistake Notebook', sub: 'Classify & resolve repeat error patterns', icon: BookMarked, color: '#ef4444', path: '/mistakes' },
-  { id: 'bookmarks', title: 'Starred PYQs', sub: 'Your saved high-yield questions', icon: Bookmark, color: '#eab308', path: '/bookmarks' },
-  { id: 'interview', title: 'AI Mock Interview', sub: 'Live voice technical & PSU interviewer', icon: Mic, color: '#a855f7', path: '/mock-interview' },
-  { id: 'duel', title: '1v1 Speed Duel', sub: 'Real-time multiplayer mechanical duels', icon: Swords, color: '#f97316', path: '/duel' },
-  { id: 'boss', title: 'Boss Fight Arena', sub: 'High-stakes streak survival mode', icon: Target, color: '#ec4899', path: '/boss-fight' },
-  { id: 'planner', title: 'Study Planner', sub: 'Spaced repetition schedule & daily plan', icon: Calendar, color: '#3b82f6', path: '/planner' },
-  { id: 'gate', title: 'GATE Rank Predictor', sub: 'Marks, rank & PSU cutoff analysis', icon: Compass, color: '#06b6d4', path: '/gate-predictor' },
-  { id: 'syllabus', title: 'GATE Syllabus Tracker', sub: 'Track chapter-by-chapter completion', icon: Target, color: '#6366f1', path: '/syllabus' },
-  { id: 'leaderboard', title: 'Global Leaderboard', sub: 'Compare standings across peers', icon: Trophy, color: '#f59e0b', path: '/leaderboard' },
-  { id: 'timeline', title: 'Study Timeline', sub: 'Chronological activity & attempt log', icon: History, color: '#64748b', path: '/timeline' },
-  { id: 'focus', title: 'Engine Focus Room', sub: 'Distraction-free study environment', icon: Moon, color: '#6366f1', path: '/focus' }
+  { id: 'practice', title: 'Practice & PYQs', sub: 'GATE Mechanical & CAT practice questions', icon: Sparkles, color: '#3b82f6', path: '/oa-practice' },
+  { id: 'tests', title: 'Mock Tests', sub: 'CAT & GATE timed mock exams', icon: ClipboardCheck, color: '#0ea5e9', path: '/tests' },
+  { id: 'revision', title: 'Spaced Revision', sub: 'Review due concepts & retention queue', icon: Brain, color: '#8b5cf6', path: '/revision' },
+  { id: 'mistakes', title: 'Mistake Notebook', sub: 'Re-attempt & resolve past errors', icon: BookMarked, color: '#ef4444', path: '/mistakes' },
+  { id: 'stats', title: 'Progress & Stats', sub: 'Solve velocity, accuracy & streaks', icon: BarChart3, color: '#10b981', path: '/stats' },
+  { id: 'formulas', title: 'Formula Sheets', sub: 'Quick-reference mechanical formulas', icon: Layers, color: '#14b8a6', path: '/formulas' },
+  { id: 'bookmarks', title: 'Bookmarked Questions', sub: 'Saved questions for later review', icon: Bookmark, color: '#eab308', path: '/bookmarks' },
 ];
 
 const TOPICS = [
+  { name: 'CAT Quant (PYQs & Practice)', cat: 'CAT', path: '/oa-practice?cat=CAT%20Quant' },
+  { name: 'CAT DILR (Sets & Puzzles)', cat: 'CAT', path: '/oa-practice?cat=CAT%20DILR' },
+  { name: 'CAT VARC (RC & Verbal)', cat: 'CAT', path: '/oa-practice?cat=CAT%20VARC' },
   { name: 'Thermodynamics', cat: 'Mechanical', path: '/oa-practice?cat=Mechanical%20Engineering&topic=Thermodynamics' },
   { name: 'Fluid Mechanics', cat: 'Mechanical', path: '/oa-practice?cat=Mechanical%20Engineering&topic=Fluid%20Mechanics' },
   { name: 'Strength of Materials', cat: 'Mechanical', path: '/oa-practice?cat=Mechanical%20Engineering&topic=Strength%20of%20Materials' },
   { name: 'Heat Transfer', cat: 'Mechanical', path: '/oa-practice?cat=Mechanical%20Engineering&topic=Heat%20Transfer' },
-  { name: 'Theory of Machines', cat: 'Mechanical', path: '/oa-practice?cat=Mechanical%20Engineering&topic=Theory%20of%20Machines' },
   { name: 'Manufacturing Engineering', cat: 'Mechanical', path: '/oa-practice?cat=Mechanical%20Engineering&topic=Manufacturing%20Engineering' },
   { name: 'Machine Design', cat: 'Mechanical', path: '/oa-practice?cat=Mechanical%20Engineering&topic=Machine%20Design' },
-  { name: 'Engineering Mechanics', cat: 'Mechanical', path: '/oa-practice?cat=Mechanical%20Engineering&topic=Engineering%20Mechanics' },
-  { name: 'Quantitative Aptitude', cat: 'Aptitude', path: '/oa-practice?cat=Quantitative%20Aptitude' }
+  { name: 'Theory of Machines', cat: 'Mechanical', path: '/oa-practice?cat=Mechanical%20Engineering&topic=Theory%20of%20Machines' },
 ];
 
 export default function CommandPalette() {
@@ -136,11 +118,11 @@ export default function CommandPalette() {
         type="button"
         className="cmd-trigger-btn"
         onClick={() => setOpen(true)}
-        aria-label="Search modules, topics, or commands (Command+K)"
-        title="Press ⌘K to open command palette"
+        aria-label="Search modules or topics (Command+K)"
+        title="Press ⌘K to search"
       >
         <Search size={14} aria-hidden="true" />
-        <span className="cmd-trigger-text">Search modules or topics...</span>
+        <span className="cmd-trigger-text">Search CAT, GATE, or topics...</span>
         <kbd className="cmd-kbd">⌘K</kbd>
       </button>
 
@@ -160,8 +142,8 @@ export default function CommandPalette() {
                 ref={inputRef}
                 type="text"
                 className="cmd-input"
-                aria-label="Search features, topics, or commands"
-                placeholder="Type a feature, topic, or command..."
+                aria-label="Search features or topics"
+                placeholder="Type CAT, Thermodynamics, Mock Tests..."
                 value={query}
                 onChange={(e) => {
                   setQuery(e.target.value);
@@ -191,13 +173,13 @@ export default function CommandPalette() {
             <div className="cmd-body">
               {totalResults === 0 ? (
                 <div className="cmd-empty">
-                  <p>No matching commands found for "{query}"</p>
+                  <p>No matching results for &ldquo;{query}&rdquo;</p>
                 </div>
               ) : (
                 <>
                   {filteredActions.length > 0 && (
                     <div className="cmd-group">
-                      <div className="cmd-group-label">Modules &amp; Tools</div>
+                      <div className="cmd-group-label">Navigation</div>
                       {filteredActions.map((action, idx) => {
                         const Icon = action.icon;
                         const isSelected = idx === selectedIndex;
@@ -228,7 +210,7 @@ export default function CommandPalette() {
 
                   {filteredTopics.length > 0 && (
                     <div className="cmd-group">
-                      <div className="cmd-group-label">Direct Practice Topics</div>
+                      <div className="cmd-group-label">Practice Tracks</div>
                       {filteredTopics.map((topic, idx) => {
                         const itemIndex = filteredActions.length + idx;
                         const isSelected = itemIndex === selectedIndex;
@@ -248,7 +230,7 @@ export default function CommandPalette() {
                             </div>
                             <div className="cmd-item-text">
                               <span className="cmd-item-title">{topic.name}</span>
-                              <span className="cmd-item-sub">{topic.cat} practice drill</span>
+                              <span className="cmd-item-sub">{topic.cat}</span>
                             </div>
                             <ArrowRight size={14} className="cmd-item-arrow" aria-hidden="true" />
                           </button>

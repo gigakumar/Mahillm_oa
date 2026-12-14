@@ -3,7 +3,6 @@ import { Link, useLocation } from 'react-router-dom';
 import { Home, Target, BookOpen, Award, User } from 'lucide-react';
 import Sidebar from './Sidebar';
 import HeaderBar from './HeaderBar';
-import QuickNotesModal from './QuickNotesModal';
 import PageTransition from './PageTransition';
 import './Layout.css';
 
@@ -34,7 +33,6 @@ export default function Layout({ children }) {
         Skip to main content
       </a>
 
-      {/* Fixed Left Navigation Sidebar */}
       <Sidebar
         mobileOpen={mobileOpen}
         setMobileOpen={setMobileOpen}
@@ -42,7 +40,6 @@ export default function Layout({ children }) {
         setCollapsed={setSidebarCollapsed}
       />
 
-      {/* Main Right Content Panel */}
       <div className="marks-main-wrapper">
         <HeaderBar mobileOpen={mobileOpen} setMobileOpen={setMobileOpen} />
 
@@ -53,7 +50,7 @@ export default function Layout({ children }) {
         </main>
       </div>
 
-      {/* Mobile Bottom Navigation Bar */}
+      {/* Mobile Bottom Navigation */}
       <nav className="mobile-bottom-nav" aria-label="Mobile">
         <Link
           to="/"
@@ -96,9 +93,6 @@ export default function Layout({ children }) {
           <span>Profile</span>
         </Link>
       </nav>
-
-      {/* Global Floating Quick Notes Scratchpad */}
-      <QuickNotesModal />
     </div>
   );
 }

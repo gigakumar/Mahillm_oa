@@ -45,7 +45,7 @@ export function formatMathHtml(text) {
   }
 
   // Auto-wrap un-delimited LaTeX commands in English sentences
-  if (isEnglishSentence && !str.includes('$') && str.includes('\\')) {
+  if (isEnglishSentence && !str.includes('$') && !str.includes('\\(') && !str.includes('\\[') && str.includes('\\')) {
     str = str.replace(/(\\([a-zA-Z]+)(?:\s+[a-zA-Z0-9]+)?)/g, '$$$1$$');
   }
 
