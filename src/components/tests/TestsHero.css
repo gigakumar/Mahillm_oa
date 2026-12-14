@@ -54,9 +54,7 @@
   font-size: 2rem;
   font-weight: 800;
   margin: 0 0 0.5rem 0;
-  background: linear-gradient(90deg, #fff, var(--text-secondary));
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
+  color: var(--text-primary);
 }
 
 .hero-subtitle {
@@ -154,7 +152,7 @@
 }
 
 .hero-score-ring {
-  background: rgba(0, 0, 0, 0.2);
+  background: var(--surface-subtle);
   border: 1px solid var(--border);
   border-radius: 16px;
   padding: 1.5rem;
@@ -243,7 +241,7 @@
 
 .hero-chart-container {
   flex: 1;
-  background: rgba(0, 0, 0, 0.2);
+  background: var(--surface-subtle);
   border: 1px solid var(--border);
   border-radius: 16px;
   padding: 1.5rem;

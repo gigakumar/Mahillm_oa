@@ -1,6 +1,6 @@
 .marks-app-layout {
   display: flex;
-  min-height: 100vh;
+  min-height: 100dvh;
   background: transparent;
   color: var(--text-primary);
   font-family: var(--font-body);
@@ -12,29 +12,26 @@
   display: flex;
   flex-direction: column;
   min-width: 0;
-  height: 100vh;
+  height: 100dvh;
   overflow: hidden;
 }
 
-/* Workspace Container — Pure Floating Glass Cards */
+/* Workspace Container */
 .marks-workspace-container {
   flex: 1;
   overflow-y: auto;
-  padding: 0 1.25rem 2rem 1.25rem;
-  scrollbar-width: thin;
-  scrollbar-color: rgba(255, 255, 255, 0.15) transparent;
+  padding: 1.35rem 1.75rem 3rem 1.75rem;
+  outline: none;
 }
 
-/* Let child page components float directly as glass panels */
 .marks-workspace-container > * {
   background: transparent;
   border: none;
   border-radius: 0;
   padding: 0;
-  min-height: calc(100vh - 5rem);
+  min-height: calc(100dvh - 6rem);
   box-shadow: none;
   color: var(--text-primary);
-  transition: all 0.25s ease;
 }
 
 /* Mobile Bottom Navigation */
@@ -44,61 +41,62 @@
   bottom: 0;
   left: 0;
   right: 0;
-  background: rgba(9, 13, 22, 0.82);
-  backdrop-filter: blur(24px) saturate(190%);
-  -webkit-backdrop-filter: blur(24px) saturate(190%);
-  border-top: 1px solid rgba(255, 255, 255, 0.09);
-  padding: 0.45rem 1rem calc(0.45rem + env(safe-area-inset-bottom)) 1rem;
+  background: var(--bg-header);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+  border-top: 1px solid var(--border);
+  padding: 0.4rem 0.75rem calc(0.4rem + env(safe-area-inset-bottom)) 0.75rem;
   z-index: 100;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1), 0 -8px 28px rgba(0, 0, 0, 0.45);
+  box-shadow: 0 -8px 28px rgba(0, 0, 0, 0.18);
   justify-content: space-around;
+  align-items: center;
 }
 
 .bottom-nav-item {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 0.25rem;
+  justify-content: center;
+  gap: 0.2rem;
   color: var(--text-muted);
   text-decoration: none;
-  font-size: 0.64rem;
+  font-size: 0.68rem;
   font-weight: 600;
-  padding: 0.5rem 0.75rem;
+  padding: 0.4rem 0.65rem;
   border-radius: 12px;
-  transition: all 0.18s ease;
-  min-width: 46px;
-  min-height: 46px;
-  justify-content: center;
+  transition: color 0.18s ease, background-color 0.18s ease;
+  min-inline-size: 52px;
+  min-block-size: 46px;
 }
 
 .bottom-nav-item:hover {
   color: var(--text-primary);
-  background: rgba(255, 255, 255, 0.05);
+  background: var(--surface-subtle);
 }
 
 .bottom-nav-item.active {
-  color: #38bdf8;
-  background: rgba(59, 130, 246, 0.15);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 2px 8px rgba(37, 99, 235, 0.25);
-}
-
-.bottom-nav-item.active svg {
-  filter: drop-shadow(0 0 8px rgba(56, 189, 248, 0.6));
+  color: var(--accent-text);
+  background: var(--accent-soft);
 }
 
 @media (max-width: 900px) {
   .marks-workspace-container {
-    padding: 0 0.5rem 5rem 0.5rem; /* Added 5rem bottom padding so content doesn't hide behind bottom nav */
+    padding: 0.85rem 0.85rem 5.75rem 0.85rem;
   }
+
   .marks-workspace-container > * {
     border-radius: 14px;
-    padding: 1.25rem 0.85rem;
-    min-height: calc(100vh - 10rem); /* Adjust for header + bottom nav */
+    padding: 0.5rem 0.25rem;
+    min-height: calc(100dvh - 10rem);
   }
-  
+
   .mobile-bottom-nav {
     display: flex;
-    justify-content: space-between;
-    align-items: center;
+  }
+}
+
+@media (forced-colors: active) {
+  .bottom-nav-item.active {
+    outline: 2px solid Highlight;
   }
 }

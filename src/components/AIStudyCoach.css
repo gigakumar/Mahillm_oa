@@ -27,23 +27,31 @@
 .ai-coach-header {
   display: flex;
   align-items: center;
-  gap: 1rem;
-  margin-bottom: 1.25rem;
+  gap: 0.9rem;
+  margin-bottom: 1.15rem;
 }
 
 .ai-icon-container {
   background: var(--accent-soft);
-  padding: 0.75rem;
+  padding: 0.7rem;
   border-radius: 12px;
-  color: var(--accent);
+  color: var(--accent-text);
   border: 1px solid var(--border);
+  display: grid;
+  place-items: center;
 }
 
 .ai-title {
-  font-size: 1.25rem;
-  font-weight: 700;
+  font-size: 1.15rem;
+  font-weight: 800;
   color: var(--text-primary);
-  letter-spacing: 0.5px;
+  margin: 0;
+}
+
+.ai-subtitle {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  margin-top: 2px;
 }
 
 .ai-insight-box {
@@ -72,13 +80,16 @@
 }
 
 .ai-task-item {
+  width: 100%;
+  text-align: left;
+  font-family: inherit;
   display: flex;
   align-items: center;
   justify-content: space-between;
   background: var(--bg-input);
   border: 1px solid var(--border);
-  padding: 0.85rem 1rem;
-  border-radius: 10px;
+  padding: 0.9rem 1rem;
+  border-radius: 12px;
   cursor: pointer;
   transition: all 0.2s ease;
 }

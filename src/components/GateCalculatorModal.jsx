@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import './GateCalculatorModal.css';
 
 export default function GateCalculatorModal({ isOpen, onClose }) {
@@ -6,6 +6,15 @@ export default function GateCalculatorModal({ isOpen, onClose }) {
   const [history, setHistory] = useState('');
   const [memory, setMemory] = useState(0);
   const [isRad, setIsRad] = useState(false);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    const onKeyDown = (e) => {
+      if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [isOpen, onClose]);
 
   if (!isOpen) return null;
 
@@ -91,15 +100,21 @@ export default function GateCalculatorModal({ isOpen, onClose }) {
 
   return (
     <div className="gate-calc-overlay" onClick={onClose}>
-      <div className="gate-calc-modal" onClick={e => e.stopPropagation()}>
+      <div
+        className="gate-calc-modal"
+        role="dialog"
+        aria-modal="true"
+        aria-label="GATE Scientific Calculator"
+        onClick={e => e.stopPropagation()}
+      >
         
         {/* Header */}
         <div className="gate-calc-header">
           <div className="gc-title">Scientific Calculator</div>
           <div className="gc-actions">
-            <button className="gc-help-btn">Help</button>
-            <button className="gc-window-btn">−</button>
-            <button className="gc-window-btn" onClick={onClose}>✕</button>
+            <button type="button" className="gc-help-btn">Help</button>
+            <button type="button" className="gc-window-btn" aria-label="Minimize calculator">−</button>
+            <button type="button" className="gc-window-btn" onClick={onClose} aria-label="Close calculator">✕</button>
           </div>
         </div>
 

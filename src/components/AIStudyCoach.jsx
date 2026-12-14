@@ -29,47 +29,53 @@ export default function AIStudyCoach({ masteryScores, spacedRepetition, question
     <div className="ai-coach-card">
       <div className="ai-coach-header">
         <div className="ai-icon-container">
-          <Brain className="ai-icon" size={24} />
+          <Brain className="ai-icon" size={22} aria-hidden="true" />
         </div>
-        <div className="ai-title">AI Study Coach</div>
+        <div>
+          <h2 className="ai-title">AI Study Coach</h2>
+          <p className="ai-subtitle">Adaptive recommendations synthesized from your solve history</p>
+        </div>
       </div>
-      
+
       <div className="ai-insight-box">
-        <p>"{insight}"</p>
+        <p>&ldquo;{insight}&rdquo;</p>
       </div>
- 
+
       <div className="ai-tasks-container">
-        <h4 className="ai-tasks-heading">Today's Recommended Plan</h4>
+        <h3 className="ai-tasks-heading">Today&apos;s Recommended Plan</h3>
         <div className="ai-tasks-list">
           {recommendations.map((task, idx) => (
-            <div 
-              key={idx} 
+            <button
+              key={idx}
+              type="button"
               className={`ai-task-item task-${task.type}`}
-              style={{ cursor: 'pointer' }}
               onClick={() => handleTaskClick(task)}
             >
               <div className="ai-task-content">
                 <div className="ai-task-row">
                   <span className="ai-task-title">{task.title}</span>
-                  <span className="ai-task-meta">
-                    <Clock size={13} /> {task.estimatedMinutes} min
+                  <span className="ai-task-meta tabular-nums">
+                    <Clock size={13} aria-hidden="true" /> {task.estimatedMinutes} min
                   </span>
                 </div>
                 {task.confidence && (
                   <div className="ai-task-confidence">
-                    <Activity size={12} /> <strong>{task.confidence}</strong>
+                    <Activity size={12} aria-hidden="true" /> <strong>{task.confidence}</strong>
                   </div>
                 )}
                 {task.reason && (
                   <div className="ai-task-reason">
-                    <Target size={12} className="ai-task-reason-icon" /> <span><em>Why?</em> {task.reason}</span>
+                    <Target size={12} className="ai-task-reason-icon" aria-hidden="true" />{' '}
+                    <span>
+                      <em>Why?</em> {task.reason}
+                    </span>
                   </div>
                 )}
               </div>
               <div className="ai-task-chevron">
-                <ChevronRight size={16} className="ai-task-arrow" />
+                <ChevronRight size={16} className="ai-task-arrow" aria-hidden="true" />
               </div>
-            </div>
+            </button>
           ))}
         </div>
       </div>

@@ -17,7 +17,7 @@ export default function AuthBrandPanel({ isSignup = false }) {
       </div>
 
       <div className="auth-brand-copy">
-        <p className="auth-eyebrow">GATE MECHANICAL · 2026</p>
+        <p className="auth-eyebrow">GATE MECHANICAL · 2027</p>
         <h1>{isSignup ? 'A clearer way to prepare.' : 'Make every practice session count.'}</h1>
         <p>
           A focused workspace for mechanical engineering practice, revision, and exam readiness.

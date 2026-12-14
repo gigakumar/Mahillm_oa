@@ -25,6 +25,7 @@ export function ThemeProvider({ children }) {
   useEffect(() => {
     document.documentElement.setAttribute('data-theme', theme);
     document.body.setAttribute('data-theme', theme);
+    document.documentElement.style.colorScheme = theme;
 
     if (theme === 'light') {
       document.documentElement.classList.add('light-mode');

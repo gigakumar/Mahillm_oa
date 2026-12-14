@@ -28,18 +28,18 @@
   }
 }
 
-/* Base Portal Styles — Glass UI */
+/* Base Portal Styles — Precision Theme */
 .tests-portal .portal-header {
   display: flex;
   flex-direction: column;
   gap: 1.5rem;
   padding: 2rem;
-  background: linear-gradient(135deg, rgba(255, 255, 255, 0.08) 0%, rgba(255, 255, 255, 0.02) 100%), rgba(10, 16, 32, 0.45);
-  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: var(--bg-card);
+  border: 1px solid var(--border);
   border-radius: 20px;
-  backdrop-filter: blur(20px) saturate(180%);
-  -webkit-backdrop-filter: blur(20px) saturate(180%);
-  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.18), 0 16px 36px -6px rgba(0, 0, 0, 0.45);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+  box-shadow: var(--glass-shadow);
 }
 
 .tests-portal .portal-header h1 {
@@ -47,10 +47,7 @@
   font-size: 1.85rem;
   font-weight: 800;
   font-family: var(--font-display);
-  background: linear-gradient(135deg, #ffffff 0%, var(--text-secondary) 100%);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
+  color: var(--text-primary);
   letter-spacing: -0.02em;
 }
 
@@ -63,14 +60,11 @@
 .portal-tabs {
   display: flex;
   gap: 0.5rem;
-  background: linear-gradient(135deg, rgba(255, 255, 255, 0.06) 0%, rgba(255, 255, 255, 0.01) 100%), rgba(8, 13, 26, 0.55);
-  padding: 0.5rem;
+  background: var(--surface-subtle);
+  padding: 0.45rem;
   border-radius: 16px;
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid var(--border);
   overflow-x: auto;
-  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.15);
 }
 
 .tab-btn {
@@ -79,7 +73,7 @@
   align-items: center;
   justify-content: center;
   gap: 0.5rem;
-  padding: 0.75rem 1.25rem;
+  padding: 0.72rem 1.2rem;
   border: 1px solid transparent;
   background: transparent;
   color: var(--text-secondary);
@@ -91,15 +85,15 @@
 }
 
 .tab-btn:hover {
-  background: rgba(255, 255, 255, 0.06);
+  background: var(--surface-subtle-hover);
   color: var(--text-primary);
-  border-color: rgba(255, 255, 255, 0.1);
+  border-color: var(--border);
 }
 
 .tab-btn.active {
-  background: linear-gradient(135deg, rgba(59, 130, 246, 0.3) 0%, rgba(56, 189, 248, 0.15) 100%) !important;
-  color: #38bdf8 !important;
+  background: var(--accent-soft) !important;
+  color: var(--accent-text) !important;
   font-weight: 700;
-  border: 1px solid rgba(56, 189, 248, 0.4) !important;
-  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.25), 0 4px 16px rgba(37, 99, 235, 0.3);
+  border: 1px solid rgba(56, 189, 248, 0.35) !important;
+  box-shadow: var(--shadow-sm);
 }

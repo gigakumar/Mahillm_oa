@@ -6,12 +6,14 @@ import {
   Sparkles,
   Menu,
   X,
-  User,
   Calculator,
-  Flame
+  Flame,
+  Sun,
+  Moon
 } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
 import { useScore } from '../contexts/ScoreContext';
+import { useTheme } from '../contexts/ThemeContext';
 import CommandPalette from './CommandPalette';
 import FocusTimerModal from './FocusTimerModal';
 import FocusAudioPlayer from './FocusAudioPlayer';
@@ -21,71 +23,120 @@ import './HeaderBar.css';
 export default function HeaderBar({ mobileOpen, setMobileOpen }) {
   const { user } = useAuth();
   const { scoreData } = useScore();
+  const { theme, toggleTheme } = useTheme();
   const navigate = useNavigate();
   const [calcOpen, setCalcOpen] = React.useState(false);
 
-  const firstName = user?.displayName?.split(' ')[0] || 'harshit';
-  const photoUrl = user?.photoURL || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=120&q=80';
+  const rawName = user?.displayName || user?.email?.split('@')[0] || 'Aspirant';
+  const firstName = rawName.split(' ')[0];
+  const initials = rawName
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((n) => n[0].toUpperCase())
+    .join('') || 'M';
 
   return (
     <header className="header-bar">
-      {/* Left Greeting & Branch Selector */}
+      {/* Left Greeting & Command Trigger */}
       <div className="header-left">
-        <button className="mobile-toggle-btn" onClick={() => setMobileOpen(!mobileOpen)}>
-          {mobileOpen ? <X size={22} /> : <Menu size={22} />}
+        <button
+          type="button"
+          className="mobile-toggle-btn"
+          onClick={() => setMobileOpen(!mobileOpen)}
+          aria-label={mobileOpen ? 'Close navigation menu' : 'Open navigation menu'}
+          aria-expanded={mobileOpen}
+        >
+          {mobileOpen ? <X size={21} aria-hidden="true" /> : <Menu size={21} aria-hidden="true" />}
         </button>
 
-        <div className="user-greeting-pill" onClick={() => navigate('/profile')}>
-          <img src={photoUrl} alt="User Avatar" className="user-avatar-img" />
+        <button
+          type="button"
+          className="user-greeting-pill"
+          onClick={() => navigate('/profile')}
+          aria-label={`Profile for ${firstName}, GATE Mechanical`}
+        >
+          {user?.photoURL ? (
+            <img src={user.photoURL} alt="" className="user-avatar-img" />
+          ) : (
+            <span className="user-avatar-initials" aria-hidden="true">
+              {initials}
+            </span>
+          )}
           <div className="greeting-text">
-            <span className="greeting-name">Hey, {firstName}!</span>
-            <div className="branch-dropdown-tag">
+            <span className="greeting-name">Hey, {firstName}</span>
+            <span className="branch-dropdown-tag">
               <span>GATE Mechanical</span>
-              <ChevronDown size={14} className="dropdown-arrow" />
-            </div>
+              <ChevronDown size={13} className="dropdown-arrow" aria-hidden="true" />
+            </span>
           </div>
-        </div>
+        </button>
 
-        {/* Global Command Palette Trigger */}
         <CommandPalette />
       </div>
 
-      {/* Right Action Counters, Focus Timer & Audio Beats */}
+      {/* Right Tools & Telemetry Pills */}
       <div className="header-right">
-        {/* GATE Scientific Calculator Modal Trigger */}
-        <button className="header-stat-pill calc-pill" onClick={() => setCalcOpen(true)} title="Open Official GATE Scientific Calculator">
-          <Calculator size={15} className="text-amber-400" />
+        <button
+          type="button"
+          className="header-stat-pill calc-pill"
+          onClick={() => setCalcOpen(true)}
+          aria-label="Open Official GATE Scientific Calculator"
+          title="Open Official GATE Scientific Calculator"
+        >
+          <Calculator size={15} className="calc-icon" aria-hidden="true" />
           <span className="pill-val">GATE Calc</span>
         </button>
 
         <GateCalculatorModal isOpen={calcOpen} onClose={() => setCalcOpen(false)} />
 
-        {/* Ambient Study Beats Player */}
         <FocusAudioPlayer />
-
-        {/* Focus Stopwatch & Pomodoro Timer */}
         <FocusTimerModal />
 
         {scoreData?.streak > 0 && (
-          <div className="header-stat-pill streak-pill" title={`${scoreData.streak} day streak!`}>
-            <Flame size={15} className="pill-icon" style={{ color: '#f97316' }} />
-            <span className="pill-val" style={{ color: '#f97316', fontWeight: 700 }}>{scoreData.streak}🔥</span>
+          <div
+            className="header-stat-pill streak-pill"
+            title={`${scoreData.streak} day streak`}
+            aria-label={`${scoreData.streak} day streak`}
+          >
+            <Flame size={15} className="streak-icon" aria-hidden="true" />
+            <span className="pill-val tabular-nums">{scoreData.streak}d</span>
           </div>
         )}
 
-        {/* XP / Sparkle Pill */}
-        <div className="header-stat-pill xp-pill" onClick={() => navigate('/stats')} title="Experience Points (XP) earned from practice">
-          <Sparkles size={16} className="pill-icon text-amber-400" />
-          <span className="pill-val">{scoreData?.xp || 0} XP</span>
-          <span className="pill-arrow">›</span>
-        </div>
+        <button
+          type="button"
+          className="header-stat-pill xp-pill"
+          onClick={() => navigate('/stats')}
+          aria-label={`${scoreData?.xp || 0} XP, view stats`}
+          title="View XP & analytics"
+        >
+          <Sparkles size={15} className="xp-icon" aria-hidden="true" />
+          <span className="pill-val tabular-nums">{scoreData?.xp || 0} XP</span>
+          <span className="pill-arrow" aria-hidden="true">›</span>
+        </button>
 
-        {/* Trophy / Leaderboard Pill */}
-        <div className="header-stat-pill trophy-pill" onClick={() => navigate('/leaderboard')} title="Leaderboard & Rank Standings">
-          <Trophy size={16} className="pill-icon text-indigo-400" />
-          <span className="pill-val" style={{ fontSize: '0.8rem', fontWeight: 600 }}>Rank</span>
-          <span className="pill-arrow">›</span>
-        </div>
+        <button
+          type="button"
+          className="header-stat-pill trophy-pill"
+          onClick={() => navigate('/leaderboard')}
+          aria-label="Open Leaderboard and Rank Standings"
+          title="Leaderboard & Rank Standings"
+        >
+          <Trophy size={15} className="trophy-icon" aria-hidden="true" />
+          <span className="pill-val">Rank</span>
+          <span className="pill-arrow" aria-hidden="true">›</span>
+        </button>
+
+        <button
+          type="button"
+          className="header-theme-btn"
+          onClick={toggleTheme}
+          aria-label={theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'}
+          title={theme === 'dark' ? 'Light Mode' : 'Dark Mode'}
+        >
+          {theme === 'dark' ? <Sun size={16} aria-hidden="true" /> : <Moon size={16} aria-hidden="true" />}
+        </button>
       </div>
     </header>
   );

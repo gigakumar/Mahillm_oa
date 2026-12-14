@@ -26,6 +26,15 @@ export default function FocusTimerModal() {
   const timerRef = useRef(null);
 
   useEffect(() => {
+    if (!isOpen) return;
+    const onKeyDown = (e) => {
+      if (e.key === 'Escape') setIsOpen(false);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [isOpen]);
+
+  useEffect(() => {
     if (isRunning) {
       timerRef.current = setInterval(() => {
         setTimeLeft(prev => {
@@ -105,30 +114,48 @@ export default function FocusTimerModal() {
   return (
     <>
       {/* Trigger Pill in Header */}
-      <button className={`focus-timer-pill ${isRunning ? 'running' : ''}`} onClick={() => setIsOpen(true)}>
-        <Clock size={15} className={isRunning ? 'animate-spin text-amber-400' : ''} />
-        <span>{formatDisplayTime(timeLeft)}</span>
-        {isRunning && <span className="running-dot" />}
+      <button
+        type="button"
+        className={`focus-timer-pill ${isRunning ? 'running' : ''}`}
+        onClick={() => setIsOpen(true)}
+        aria-label={`Open Focus & Exam Stopwatch (${formatDisplayTime(timeLeft)})`}
+      >
+        <Clock size={15} className={isRunning ? 'animate-spin text-amber-400' : ''} aria-hidden="true" />
+        <span className="tabular-nums">{formatDisplayTime(timeLeft)}</span>
+        {isRunning && <span className="running-dot" aria-hidden="true" />}
       </button>
 
       {/* Timer Modal */}
       {isOpen && (
         <div className="ft-overlay" onClick={() => setIsOpen(false)}>
-          <div className="ft-modal card" onClick={e => e.stopPropagation()}>
+          <div
+            className="ft-modal card"
+            role="dialog"
+            aria-modal="true"
+            aria-label="Focus & Exam Stopwatch"
+            onClick={e => e.stopPropagation()}
+          >
             <div className="ft-header">
               <div className="ft-title">
-                <Clock size={18} className="text-indigo-400" />
-                <span>Focus & Exam Stopwatch</span>
+                <Clock size={18} className="text-indigo-400" aria-hidden="true" />
+                <span>Focus &amp; Exam Stopwatch</span>
               </div>
               <div className="ft-header-right">
                 <button
+                  type="button"
                   className="ft-icon-btn"
                   onClick={() => setSoundEnabled(!soundEnabled)}
+                  aria-label={soundEnabled ? 'Mute chime' : 'Unmute chime'}
                   title={soundEnabled ? 'Mute Chime' : 'Unmute Chime'}
                 >
                   {soundEnabled ? <Volume2 size={16} className="text-amber-400" /> : <VolumeX size={16} />}
                 </button>
-                <button className="ft-icon-btn" onClick={() => setIsOpen(false)}>
+                <button
+                  type="button"
+                  className="ft-icon-btn"
+                  onClick={() => setIsOpen(false)}
+                  aria-label="Close focus timer"
+                >
                   <X size={16} />
                 </button>
               </div>
